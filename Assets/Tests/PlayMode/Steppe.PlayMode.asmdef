@@ -1,0 +1,5 @@
+{
+    "name": "Steppe.PlayMode",
+    "references": ["Steppe", "Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

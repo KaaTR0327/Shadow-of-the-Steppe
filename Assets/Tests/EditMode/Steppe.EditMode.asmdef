@@ -1,0 +1,6 @@
+{
+    "name": "Steppe.EditMode",
+    "references": ["Steppe", "Unity.InputSystem"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

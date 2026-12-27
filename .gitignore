@@ -1,0 +1,15 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uilds/
+/[Ll]ogs/
+/UserSettings/
+/.cli/
+/.vs/
+/.idea/
+*.sln
+/*.csproj
+**/bin/
+**/obj/
+*.user
+*.unitypackage

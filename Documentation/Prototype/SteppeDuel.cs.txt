@@ -1,0 +1,125 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+public class SteppeDuel : MonoBehaviour
+{
+    class Fighter {
+        public float x, y, vy, cooldown, stun, pose;
+        public int hp=100, attack;
+        public bool guard;
+        public Fighter(float start) { x=start; }
+    }
+    Fighter player, rival;
+    Texture2D stage, atlas;
+    float clock, think;
+    readonly HashSet<KeyCode> keys = new HashSet<KeyCode>();
+    bool paused;
+    bool Done => clock<=0 || player.hp<=0 || rival.hp<=0;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch() {
+        new GameObject("Steppe Duel").AddComponent<SteppeDuel>();
+    }
+    void Awake() {
+        stage=Resources.Load<Texture2D>("stage");
+        atlas=Resources.Load<Texture2D>("atlas");
+        ResetFight();
+    }
+    void ResetFight() {
+        player=new Fighter(355);
+        rival=new Fighter(925);
+        clock=60; think=.8f; paused=false; keys.Clear();
+    }
+    void OnApplicationFocus(bool focused) {
+        if(!focused) { keys.Clear(); paused=true; }
+    }
+    void Tick(Fighter f,float dt) {
+        f.cooldown-=dt; f.stun-=dt; f.pose-=dt;
+        f.vy-=1550*dt;
+        f.y=Mathf.Max(0,f.y+f.vy*dt);
+        if(f.y==0) f.vy=0;
+    }
+    void Strike(Fighter a,Fighter b,bool kick,int dir) {
+        if(a.cooldown>0 || a.guard || a.stun>0) return;
+        a.attack=kick?3:2;
+        a.pose=kick ? .22f:.16f;
+        a.cooldown=kick ? .64f:.43f;
+        if(Mathf.Abs(a.x-b.x)>(kick?154:212) || Mathf.Abs(a.y-b.y)>98) return;
+        b.hp=Mathf.Max(0,b.hp-(b.guard?2:kick?21:13));
+        b.x+=dir*(b.guard?9:kick?68:32);
+        if(!b.guard) { b.stun=.19f; b.pose=0; }
+    }
+    void Update() {
+        if(paused || Done) return;
+        float dt=Mathf.Min(Time.deltaTime,.05f);
+        clock-=dt;
+        Tick(player,dt); Tick(rival,dt);
+        player.guard=keys.Contains(KeyCode.L) && player.stun<=0 && player.pose<=0 && player.y==0;
+        if(player.stun<=0 && !player.guard && player.pose<=0) {
+            if(keys.Contains(KeyCode.A)) player.x-=310*dt;
+            if(keys.Contains(KeyCode.D)) player.x+=310*dt;
+            if(keys.Contains(KeyCode.W) && player.y==0) player.vy=685;
+            if(keys.Contains(KeyCode.J)) Strike(player,rival,false,1);
+            else if(keys.Contains(KeyCode.K)) Strike(player,rival,true,1);
+        }
+        think-=dt;
+        float distance=rival.x-player.x;
+        if(rival.stun<=0 && rival.hp>0) {
+            if(distance>145 && !rival.guard && rival.pose<=0) rival.x-=195*dt;
+            if(think<=0) {
+                rival.guard=distance<225 && Random.value<.26f;
+                if(distance<204) Strike(rival,player,distance<149 && Random.value<.6f,-1);
+                think=distance<225?Random.Range(.46f,.9f):.14f;
+            }
+        }
+        player.x=Mathf.Clamp(player.x,85,1100);
+        rival.x=Mathf.Clamp(rival.x,player.x+90,1195);
+    }
+    void Bar(float x,int hp,Color tint,bool right) {
+        GUI.color=new Color(.08f,.04f,.1f);
+        GUI.DrawTexture(new Rect(x-4,61,468,28),Texture2D.whiteTexture);
+        GUI.color=tint;
+        GUI.DrawTexture(new Rect(x+(right?(100-hp)*4.6f:0),65,hp*4.6f,20),Texture2D.whiteTexture);
+        GUI.color=Color.white;
+    }
+    void DrawFighter(Fighter f,bool right) {
+        int frame=f.stun>0?5:f.guard?4:f.pose>0?f.attack:f.y>0?1:0;
+        float bob=frame==0?3*Mathf.Sin(Time.time*4):0;
+        GUI.DrawTextureWithTexCoords(new Rect(f.x-(right?190:130),276-f.y+bob,320,320-bob),
+            atlas,new Rect((frame+(right?1:0))/6f,right?0:.5f,right?-1f/6:1f/6,.5f));
+    }
+    void Label(string s,float x,float y,int size) {
+        var style=new GUIStyle(GUI.skin.label);
+        style.alignment=TextAnchor.MiddleCenter;
+        style.fontSize=size; style.fontStyle=FontStyle.Bold;
+        style.normal.textColor=Color.white;
+        GUI.Label(new Rect(x-620,y,1240,size+16),s,style);
+    }
+    void OnGUI() {
+        Event e=Event.current;
+        if(e.type==EventType.KeyDown && keys.Add(e.keyCode)) {
+            if(e.keyCode==KeyCode.R) ResetFight();
+            if(e.keyCode==KeyCode.P) paused=!paused;
+        }
+        if(e.type==EventType.KeyUp) keys.Remove(e.keyCode);
+        if(e.type!=EventType.Repaint) return;
+        float z=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+        Matrix4x4 saved=GUI.matrix;
+        GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*z)/2,(Screen.height-720*z)/2,0),Quaternion.identity,new Vector3(z,z,1));
+        GUI.DrawTexture(new Rect(0,0,1280,720),stage);
+        DrawFighter(player,false); DrawFighter(rival,true);
+        Bar(70,player.hp,Color.cyan,false); Bar(750,rival.hp,new Color(1,.32f,.22f),true);
+        Label("TEMUR   /   "+player.hp,156,15,24);
+        Label(rival.hp+"   /   BORO",1124,15,24);
+        Label(Mathf.Max(0,Mathf.CeilToInt(clock)).ToString(),640,21,48);
+        Label("A D   MOVE      W   JUMP      J   SLASH      K   KICK      L   BLOCK      P   PAUSE      R   RESET",640,645,21);
+        if(Done || paused) {
+            GUI.color=new Color(.06f,.03f,.1f,.87f);
+            GUI.DrawTexture(new Rect(0,265,1280,160),Texture2D.whiteTexture);
+            GUI.color=Color.white;
+            Label(!Done?"PAUSED":player.hp==rival.hp?"DRAW":player.hp>rival.hp?"VICTORY":"DEFEAT",640,284,49);
+            Label(Done?"R   /   REMATCH":"P   /   RESUME",640,357,22);
+        }
+        GUI.matrix=saved;
+    }
+}

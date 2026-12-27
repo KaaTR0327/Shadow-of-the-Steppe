@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 6227cec9e6e76203d390e12d521068e1, type: 3}
+  m_Name: Combat
+  m_EditorClassIdentifier:
+  rules:
+    damageReduction: 0.8
+    maxEnergy: 100
+    regeneration: 6
+    perfectFrames: 6
+    specialCost: 30
+    dashCost: 10
+    special: {damage: 25, start: 12, active: 9, recovery: 23, reach: 278, bottom: 12, top: 212}
+    ultimate: {damage: 40, start: 20, active: 12, recovery: 31, reach: 392, bottom: 0, top: 260}
+    light: {damage: 8, start: 5, active: 5, recovery: 11, reach: 163, bottom: 79, top: 156}
+    heavy: {damage: 15, start: 13, active: 6, recovery: 18, reach: 184, bottom: 42, top: 186}
+    kick: {damage: 12, start: 7, active: 6, recovery: 14, reach: 137, bottom: 8, top: 60}

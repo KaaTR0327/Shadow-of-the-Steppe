@@ -1,0 +1,5 @@
+{
+    "name": "Steppe",
+    "rootNamespace": "Steppe",
+    "references": ["Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI"]
+}
