@@ -1,8 +1,23 @@
 # ТАЛЫН СҮҮДЭР — Shadow of the Steppe
 
+<p align="center">
+  <a href="Documentation/Shadow-of-the-Steppe.png">
+    <img src="Documentation/Shadow-of-the-Steppe.png" alt="Нар жаргах талд зогсох Төмөр, Бороо, Хангай, Сүлд, Гал, Цас" width="420">
+  </a>
+</p>
+
 Windows PC-д зориулсан 2D тулаант тоглоом. Төслийн Unity хувилбар `6000.0.32f1`. Зорилтот дүрслэл 1920×1080, 16:9, секундэд 60 кадр.
 
-Windows дээр шууд тоглох бол `Builds/Play/ShadowOfTheSteppe.exe` нээнэ. Энэ хувилбар Unity төслийн C# тулаан, цэс, удирдлагын кодыг .NET 10, WPF ашиглан ажиллуулна. F11 товч дэлгэц дүүргэнэ.
+## Windows дээр тоглох
+
+GitHub-аас татсан эх кодыг Windows дээр .NET 10 SDK ашиглан угсарна. Төслийн үндсэн хавтсанд PowerShell нээгээд дараах тушаалуудыг ажиллуулна.
+
+```powershell
+dotnet build Tools/Play/Play.csproj -c Release -o Builds/Play
+.\Builds\Play\ShadowOfTheSteppe.exe
+```
+
+Дараагийн удаа `Builds/Play/ShadowOfTheSteppe.exe` файлыг шууд нээнэ. Энэ хувилбар Unity төслийн тулаан, цэс, удирдлагын C# кодыг WPF ашиглан ажиллуулна. **F11** товч дэлгэц дүүргэнэ.
 
 ## Unity дээр эхлүүлэх
 
